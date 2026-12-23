@@ -1,0 +1,28 @@
+{
+  "geode": "6.0.0",
+  "gd": {
+    "win": "2.2091"
+  },
+  "version": "v1.0.0",
+  "id": "torneo.porcentaje",
+  "name": "Torneo GD",
+  "developer": "Torneo",
+  "description": "Tiempo y porcentaje en vivo",
+  "settings": {
+    "url": {
+      "type": "string",
+      "name": "URL de Firebase (sin / final)",
+      "default": ""
+    },
+    "sala": {
+      "type": "string",
+      "name": "Sala",
+      "default": ""
+    },
+    "jugador": {
+      "type": "string",
+      "name": "Tu nombre",
+      "default": ""
+    }
+  }
+}
