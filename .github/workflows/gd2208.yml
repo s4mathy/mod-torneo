@@ -1,0 +1,42 @@
+name: GD 2.2081
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, target: Win64}
+          - {os: ubuntu-latest, target: Android64}
+          - {os: ubuntu-latest, target: Android32}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp mod.2208.json mod.json
+        shell: bash
+      - uses: geode-sdk/build-geode-mod@main
+        with:
+          sdk: v5.10.1
+          target: ${{ matrix.target }}
+          combine: true
+  juntar:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: unir
+      - uses: actions/upload-artifact@v4
+        with:
+          name: torneo-gd2208
+          path: ${{ steps.unir.outputs.build-output }}
+      - name: Publicar en releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SALIDA: ${{ steps.unir.outputs.build-output }}
+        run: |
+          cp "$SALIDA/torneo.porcentaje.geode" torneo.porcentaje-gd2208.geode
+          tag="v1.0.0-build-${GITHUB_SHA::7}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Torneo GD v1.0.0" --notes "gd2208: GD 2.2081. gd2209: GD 2.2091. Cada archivo sirve para Windows y Android." || true
+          gh release upload "$tag" torneo.porcentaje-gd2208.geode --repo "$GITHUB_REPOSITORY" --clobber
