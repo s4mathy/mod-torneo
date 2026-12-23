@@ -1,5 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#include <Geode/modify/MenuLayer.hpp>
+#include <Geode/ui/Popup.hpp>
+#include <Geode/ui/TextInput.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/utils/async.hpp>
 #include <chrono>
@@ -10,11 +13,56 @@ static long long ahora() {
     using namespace std::chrono;
     return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
 }
-static std::string ruta(std::string const& rama) {
-    auto m = Mod::get();
-    return m->getSettingValue<std::string>("url") + "/salas/" + m->getSettingValue<std::string>("sala")
-        + "/" + rama + "/" + m->getSettingValue<std::string>("jugador") + ".json";
+static std::string ajuste(char const* clave, std::string const& defecto) {
+    auto v = Mod::get()->getSettingValue<std::string>(clave);
+    return v.empty() ? defecto : v;
 }
+static std::string ruta(std::string const& rama) {
+    return ajuste("url", "https://s4torneo-7037d-default-rtdb.firebaseio.com") + "/salas/" + ajuste("sala", "s4")
+        + "/" + rama + "/" + ajuste("jugador", "_sin_nombre") + ".json";
+}
+
+class NombrePopup : public Popup {
+    TextInput* m_campo = nullptr;
+    bool init() {
+        if (!Popup::init(280.f, 150.f)) return false;
+        this->setTitle("Tu nombre de usuario");
+        auto size = m_mainLayer->getContentSize();
+        m_campo = TextInput::create(220.f, "Sin espacios");
+        m_campo->setFilter("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-");
+        m_campo->setPosition({size.width / 2, size.height / 2});
+        m_mainLayer->addChild(m_campo);
+        auto boton = CCMenuItemSpriteExtra::create(ButtonSprite::create("Guardar"), this, menu_selector(NombrePopup::guardar));
+        boton->setPosition({size.width / 2, 30.f});
+        m_buttonMenu->addChild(boton);
+        return true;
+    }
+    void guardar(CCObject*) {
+        std::string nombre = m_campo->getString();
+        if (nombre.empty()) return;
+        Mod::get()->setSettingValue<std::string>("jugador", nombre);
+        this->onClose(nullptr);
+    }
+public:
+    static NombrePopup* create() {
+        auto popup = new NombrePopup();
+        if (popup->init()) { popup->autorelease(); return popup; }
+        delete popup;
+        return nullptr;
+    }
+};
+
+class $modify(MenuLayer) {
+    bool init() {
+        if (!MenuLayer::init()) return false;
+        if (Mod::get()->getSettingValue<std::string>("jugador").empty()) {
+            auto popup = NombrePopup::create();
+            popup->m_scene = this;
+            popup->show();
+        }
+        return true;
+    }
+};
 static std::map<long long, int> mejores; // mejor % por ronda
 
 class $modify(Torneo, PlayLayer) {

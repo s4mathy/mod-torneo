@@ -4,7 +4,7 @@
     "win": "2.2081",
     "android": "2.2081"
   },
-  "version": "v1.0.0",
+  "version": "v1.1.0",
   "id": "torneo.porcentaje",
   "name": "Torneo GD",
   "developer": "Torneo",
@@ -13,12 +13,12 @@
     "url": {
       "type": "string",
       "name": "URL de Firebase (sin / final)",
-      "default": ""
+      "default": "https://s4torneo-7037d-default-rtdb.firebaseio.com"
     },
     "sala": {
       "type": "string",
       "name": "Sala",
-      "default": ""
+      "default": "s4"
     },
     "jugador": {
       "type": "string",
