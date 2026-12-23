@@ -26,8 +26,13 @@ class $modify(Torneo, PlayLayer) {
         float espera = 0;
     };
 
+#if GEODE_COMP_GD_VERSION >= 22090
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
+#else
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
         if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+#endif
         auto size = CCDirector::get()->getWinSize();
         auto texto = CCLabelBMFont::create("", "bigFont.fnt");
         texto->setScale(.45f);
